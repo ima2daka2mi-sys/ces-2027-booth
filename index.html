@@ -352,7 +352,7 @@ function placeModel(id,X,Y,h,rotY,y0=0,onDone=null){const src=document.getElemen
 
 // ① driving simulator — Meshy model supplied by the user (simplified to 80k triangles, textures embedded),
 // turned so the screens face east (driver faces the 85" wall); width across the screens about 1,800, length about 2,240
-const SIM_ROT=(()=>{try{const v=new URLSearchParams(location.search).get('simrot');return v===null?0:parseFloat(v)*Math.PI/180;}catch(e){return 0;}})();
+const SIM_ROT=(()=>{try{const v=new URLSearchParams(location.search).get('simrot');return v===null?Math.PI:parseFloat(v)*Math.PI/180;}catch(e){return Math.PI;}})();
 {const src=document.getElementById('m-drivesim'),tj=document.getElementById('m-drivesim-tex');
  if(src&&tj){const tx=JSON.parse(tj.textContent),tl=new THREE.TextureLoader(),ani=renderer.capabilities.getMaxAnisotropy();
   const T=(u,srgb)=>{const t=tl.load(u);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ani;return t;};
@@ -401,13 +401,14 @@ function splitTop(m,cut,centre=false,caps=false){const geo=m.geometry,pos=geo.at
   const tb=new THREE.Box3();for(const i of top)tb.expandByPoint(new THREE.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i)));
   const cx=(tb.min.x+tb.max.x)/2,cz=(tb.min.z+tb.max.z)/2,py=centre?(tb.min.y+tb.max.y)/2:yc;m.geometry=gB;
   const tm=new THREE.Mesh(gT,m.material);tm.castShadow=true;tm.receiveShadow=true;tm.position.set(-cx,-py,-cz);
-  const pv=new THREE.Group();pv.position.set(m.position.x+cx,m.position.y+py,m.position.z+cz);pv.add(tm);m.parent.add(pv);
+  const hd=new THREE.Group();hd.position.copy(m.position);hd.quaternion.copy(m.quaternion);hd.scale.copy(m.scale);m.parent.add(hd);   // keeps the mesh node's own rotation/scale
+  const pv=new THREE.Group();pv.position.set(cx,py,cz);pv.add(tm);hd.add(pv);
   if(caps){   // cover plate over the cut on top of the fixed base
     const H=geo.boundingBox.max.y-y0,band=H*.04,th=H*.012,cm=new THREE.MeshStandardMaterial({color:0x1b1c1f,roughness:.55,metalness:.3});
     const ring=(list,lo,hi)=>{const b=new THREE.Box3();for(const i of list){const y=pos.getY(i);if(y>=lo&&y<=hi)b.expandByPoint(new THREE.Vector3(pos.getX(i),y,pos.getZ(i)));}return b;};
     const rb=ring(base,yc-band,yc+band);
     if(!rb.isEmpty()){const w=rb.max.x-rb.min.x,d=rb.max.z-rb.min.z;const c=new THREE.Mesh(new THREE.BoxGeometry(w,th,d),cm);
-      c.position.set(m.position.x+(rb.min.x+rb.max.x)/2,m.position.y+yc-th/2,m.position.z+(rb.min.z+rb.max.z)/2);c.castShadow=c.receiveShadow=true;m.parent.add(c);}
+      c.position.set((rb.min.x+rb.max.x)/2,yc-th/2,(rb.min.z+rb.max.z)/2);c.castShadow=c.receiveShadow=true;hd.add(c);}
     // underside of the moving part: a closed cap following its own outline (convex hull of its lowest band), so it looks shut when it rolls over
     {let ymin=Infinity;for(const i of top)ymin=Math.min(ymin,pos.getY(i));
      const pts=[];const seen=new Set();for(const i of top){const y=pos.getY(i);if(y<=ymin+band*1.5){const k=Math.round(pos.getX(i)*2)+','+Math.round(pos.getZ(i)*2);if(!seen.has(k)){seen.add(k);pts.push([pos.getX(i),pos.getZ(i)]);}}}
@@ -742,7 +743,7 @@ function applyLang(l){lang=l;if(typeof dimLbls!=='undefined')dimLbls.forEach(([d
   document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[l]);
   i18nLabels.forEach(([d,t])=>d.innerHTML=tr(t));
   document.getElementById('l-en').setAttribute('aria-pressed',String(l==='en'));document.getElementById('l-ja').setAttribute('aria-pressed',String(l==='ja'));
-  document.querySelectorAll('#docs a[data-href-en]').forEach(a=>{a.href=DOC_BASE+a.dataset[l==='ja'?'hrefJa':'hrefEn']+'?v=20261130145501';});
+  document.querySelectorAll('#docs a[data-href-en]').forEach(a=>{a.href=DOC_BASE+a.dataset[l==='ja'?'hrefJa':'hrefEn']+'?v=20261130150053';});
   renderPanel();placePanel();}
 document.getElementById('l-en').onclick=()=>applyLang('en');document.getElementById('l-ja').onclick=()=>applyLang('ja');
 applyLang(lang);
