@@ -581,7 +581,7 @@ function logo3D(X,Y,nx,ny,width,cy,depth=.04,layers=16,matte=false){const [x,z]=
     const geo=new THREE.PlaneGeometry(width,h);
     for(let k=0;k<=layers;k++){const m=new THREE.Mesh(geo,k===layers?face:edge);m.position.z=.004+(layers?depth*k/layers:0);m.castShadow=true;g.add(m);}};
   img.src=F8_LOGO;return g;}
-// FORUM8 logo panel: navy frame (rounded), recessed white panel lit by a blue LED tube light (core + halos + spill) round the inside of the frame,
+// FORUM8 logo panel: black frame (rounded), recessed white panel lit by a blue LED tube light (core + halos + spill) round the inside of the frame,
 // navy logo with katakana in solid cut-out letters (≈25 mm) on the panel. width = logo width (m)
 function tintLogo(img,col){const c=whiteLogo(img),g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return c;}
 function logoPanel(X,Y,nx,ny,width,cy){const [x,z]=P(X,Y),dx=nx,dz=-ny;
@@ -590,7 +590,7 @@ function logoPanel(X,Y,nx,ny,width,cy){const [x,z]=P(X,Y),dx=nx,dz=-ny;
     const padX=.11,padY=.09,fw=.045,W=width+2*(padX+fw),Hh=lh+2*(padY+fw),R=.06,D=.06;
     const rr=(w,h,r)=>{const s=new THREE.Shape(),x0=-w/2,y0=-h/2;s.moveTo(x0+r,y0);s.lineTo(x0+w-r,y0);s.quadraticCurveTo(x0+w,y0,x0+w,y0+r);s.lineTo(x0+w,y0+h-r);
       s.quadraticCurveTo(x0+w,y0+h,x0+w-r,y0+h);s.lineTo(x0+r,y0+h);s.quadraticCurveTo(x0,y0+h,x0,y0+h-r);s.lineTo(x0,y0+r);s.quadraticCurveTo(x0,y0,x0+r,y0);return s;};
-    const navy=new THREE.MeshStandardMaterial({color:0x0e1e4f,roughness:.35,metalness:.35});
+    const navy=new THREE.MeshStandardMaterial({color:0x0b0b0d,roughness:.4,metalness:.3});   // black frame
     // frame: rounded ring, 45 wide x 60 deep
     const outer=rr(W,Hh,R),inner=rr(W-2*fw,Hh-2*fw,R-fw*.6);outer.holes.push(new THREE.Path(inner.getPoints(24)));
     const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(outer,{depth:D,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:2,curveSegments:16}),navy);fr.castShadow=true;g.add(fr);
@@ -648,7 +648,7 @@ function wallArt(face,p1,p2,z0,h,holes=[]){const [x1,z1]=P(...p1),[x2,z2]=P(...p
     const l=Math.min(s1,s2),r=Math.max(s1,s2),pth=new THREE.Path();pth.moveTo(l,a-z0-h/2);pth.lineTo(l,b-z0-h/2);pth.lineTo(r,b-z0-h/2);pth.lineTo(r,a-z0-h/2);pth.lineTo(l,a-z0-h/2);sh.holes.push(pth);});
   const g=new THREE.ShapeGeometry(sh);const ps=g.attributes.position,uv=g.attributes.uv;
   for(let k=0;k<ps.count;k++)uv.setXY(k,ps.getX(k)/W+.5,ps.getY(k)/h+.5);
-  const t=new THREE.TextureLoader().load('walls/'+face+'.jpg?v=20261203095632');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const t=new THREE.TextureLoader().load('walls/'+face+'.jpg?v=20261203095853');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.3,roughness:.85}));m.receiveShadow=true;
   m.position.set((x1+x2)/2+dx*.002,z0+h/2,(z1+z2)/2+dz*.002);m.rotation.y=Math.atan2(dx,dz);scene.add(m);return m;}
 // 85" wall: f = east (presentation) face; e-1 / e / e-2 = north slant, west face, south slant (driving simulator side)
@@ -790,7 +790,7 @@ function applyLang(l){lang=l;if(typeof dimLbls!=='undefined')dimLbls.forEach(([d
   document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[l]);
   i18nLabels.forEach(([d,t])=>d.innerHTML=tr(t));
   document.getElementById('l-en').setAttribute('aria-pressed',String(l==='en'));document.getElementById('l-ja').setAttribute('aria-pressed',String(l==='ja'));
-  document.querySelectorAll('#docs a[data-href-en]').forEach(a=>{a.href=DOC_BASE+a.dataset[l==='ja'?'hrefJa':'hrefEn']+'?v=20261203095632';});
+  document.querySelectorAll('#docs a[data-href-en]').forEach(a=>{a.href=DOC_BASE+a.dataset[l==='ja'?'hrefJa':'hrefEn']+'?v=20261203095853';});
   renderPanel();placePanel();}
 document.getElementById('l-en').onclick=()=>applyLang('en');document.getElementById('l-ja').onclick=()=>applyLang('ja');
 applyLang(lang);
