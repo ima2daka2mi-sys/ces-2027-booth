@@ -581,14 +581,51 @@ function logo3D(X,Y,nx,ny,width,cy,depth=.04,layers=16,matte=false){const [x,z]=
     const geo=new THREE.PlaneGeometry(width,h);
     for(let k=0;k<=layers;k++){const m=new THREE.Mesh(geo,k===layers?face:edge);m.position.z=.004+(layers?depth*k/layers:0);m.castShadow=true;g.add(m);}};
   img.src=F8_LOGO;return g;}
+// FORUM8 logo panel: navy frame (rounded), recessed white panel lit by a tube light (LED) round the inside of the frame,
+// navy logo with katakana in solid cut-out letters (≈25 mm) on the panel. width = logo width (m)
+function tintLogo(img,col){const c=whiteLogo(img),g=c.getContext('2d');g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return c;}
+function logoPanel(X,Y,nx,ny,width,cy){const [x,z]=P(X,Y),dx=nx,dz=-ny;
+  const g=new THREE.Group();g.position.set(x,cy,z);g.rotation.y=Math.atan2(dx,dz);scene.add(g);
+  const img=new Image();img.onload=()=>{const lh=width*img.naturalHeight/img.naturalWidth;
+    const padX=.15,padY=.12,fw=.06,W=width+2*(padX+fw),Hh=lh+2*(padY+fw),R=.08,D=.07;
+    const rr=(w,h,r)=>{const s=new THREE.Shape(),x0=-w/2,y0=-h/2;s.moveTo(x0+r,y0);s.lineTo(x0+w-r,y0);s.quadraticCurveTo(x0+w,y0,x0+w,y0+r);s.lineTo(x0+w,y0+h-r);
+      s.quadraticCurveTo(x0+w,y0+h,x0+w-r,y0+h);s.lineTo(x0+r,y0+h);s.quadraticCurveTo(x0,y0+h,x0,y0+h-r);s.lineTo(x0,y0+r);s.quadraticCurveTo(x0,y0,x0+r,y0);return s;};
+    const navy=new THREE.MeshStandardMaterial({color:0x0e1e4f,roughness:.35,metalness:.35});
+    // frame: rounded ring, 60 wide x 70 deep
+    const outer=rr(W,Hh,R),inner=rr(W-2*fw,Hh-2*fw,R-fw*.6);outer.holes.push(new THREE.Path(inner.getPoints(24)));
+    const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(outer,{depth:D,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:2,curveSegments:16}),navy);fr.castShadow=true;g.add(fr);
+    // back plate + white panel, recessed 45 mm behind the frame lip
+    const back=new THREE.Mesh(new THREE.ShapeGeometry(outer.holes.length?rr(W,Hh,R):outer,16),navy);back.position.z=.002;g.add(back);
+    const pm=new THREE.MeshStandardMaterial({color:0xf3f6fb,emissive:0xffffff,emissiveIntensity:.22,roughness:.6});
+    const pn=new THREE.Mesh(new THREE.ShapeGeometry(inner,16),pm);pn.position.z=.025;pn.receiveShadow=true;g.add(pn);
+    // tube light along the inside of the frame
+    const tp=rr(W-2*fw-.05,Hh-2*fw-.05,Math.max(.02,R-fw-.02)).getPoints(40).map(p=>new THREE.Vector3(p.x,p.y,.045));
+    const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp,true,'catmullrom',.05),600,.011,10,true),
+      new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xe9f6ff,emissiveIntensity:3,toneMapped:false}));g.add(tube);
+    // soft glow on the panel near the tube
+    {const c=document.createElement('canvas');c.width=512;c.height=Math.max(64,Math.round(512*Hh/W));const q=c.getContext('2d');
+     const e=Math.round(c.height*.32);q.clearRect(0,0,c.width,c.height);
+     const grad=(x0,y0,x1,y1)=>{const gr=q.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(220,240,255,.85)');gr.addColorStop(1,'rgba(220,240,255,0)');return gr;};
+     q.fillStyle=grad(0,0,0,e);q.fillRect(0,0,c.width,e);q.fillStyle=grad(0,c.height,0,c.height-e);q.fillRect(0,c.height-e,c.width,e);
+     q.fillStyle=grad(0,0,e,0);q.fillRect(0,0,e,c.height);q.fillStyle=grad(c.width,0,c.width-e,0);q.fillRect(c.width-e,0,e,c.height);
+     const gt=new THREE.CanvasTexture(c);gt.colorSpace=THREE.SRGBColorSpace;
+     const gl=new THREE.Mesh(new THREE.PlaneGeometry(W-2*fw,Hh-2*fw),new THREE.MeshBasicMaterial({map:gt,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));gl.position.z=.027;g.add(gl);}
+    // navy solid letters (logo + katakana), 25 mm proud of the panel
+    const tex=new THREE.CanvasTexture(tintLogo(img,'#132a6b'));tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+    const etex=new THREE.CanvasTexture(tintLogo(img,'#0a1638'));etex.colorSpace=THREE.SRGBColorSpace;
+    const face=new THREE.MeshStandardMaterial({map:tex,alphaTest:.5,roughness:.35,metalness:.25,side:THREE.DoubleSide});
+    const edge=new THREE.MeshStandardMaterial({map:etex,alphaTest:.5,roughness:.5,side:THREE.DoubleSide});
+    const geo=new THREE.PlaneGeometry(width,lh),L=12;
+    for(let k=0;k<=L;k++){const m=new THREE.Mesh(geo,k===L?face:edge);m.position.z=.027+.025*k/L;m.castShadow=true;g.add(m);}};
+  img.src=F8_LOGO;return g;}
 // printed (flat) logo on a wall face
 const logoPrint=(X,Y,nx,ny,width,cy)=>logo3D(X,Y,nx,ny,width,cy,0,0,true);
 // STOCK upper band: solid letters on the slant wall behind the motion seat and on the south face behind the VR360 (the north and west faces carry the logo in their wall artwork)
-logo3D(3327+.849*5,10775-.5286*5,.849,-.5286,2.2,3.5);
-logo3D(1282,9549,0,-1,2.2,3.5);
+logoPanel(3327+.849*5,10775-.5286*5,.849,-.5286,2.1,3.45);   // panel ≈ 2.52 wide on the 2.89 slant wall
+logoPanel(1282,9549,0,-1,1.95,3.45);   // panel ≈ 2.37 wide on the 2.56 south face
 // 85" wall (between ① and ⑤): solid letters (logo with katakana) on the west face only;
 // the east (presentation) face carries the zone graphic in its wall artwork (f)
-logo3D(2251,1570,-1,0,1.9,2.62);
+logoPanel(2251,1570,-1,0,1.4,2.6);   // panel ≈ 1.82 wide on the 2.0 west face
 // (the presentation face's zone graphic is now part of the wall artwork f)
 // ---------- wall artwork (CES 2027壁面.pdf): one print per wall face, files walls/<face>.jpg ----------
 // p1 -> p2: the face's left and right ends as seen from in front of it (plan mm); holes: [X1,Y1,X2,Y2,z0,z1] cut-outs (door)
@@ -599,7 +636,7 @@ function wallArt(face,p1,p2,z0,h,holes=[]){const [x1,z1]=P(...p1),[x2,z2]=P(...p
     const l=Math.min(s1,s2),r=Math.max(s1,s2),pth=new THREE.Path();pth.moveTo(l,a-z0-h/2);pth.lineTo(l,b-z0-h/2);pth.lineTo(r,b-z0-h/2);pth.lineTo(r,a-z0-h/2);pth.lineTo(l,a-z0-h/2);sh.holes.push(pth);});
   const g=new THREE.ShapeGeometry(sh);const ps=g.attributes.position,uv=g.attributes.uv;
   for(let k=0;k<ps.count;k++)uv.setXY(k,ps.getX(k)/W+.5,ps.getY(k)/h+.5);
-  const t=new THREE.TextureLoader().load('walls/'+face+'.jpg?v=20261202222004');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const t=new THREE.TextureLoader().load('walls/'+face+'.jpg?v=20261203094958');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.3,roughness:.85}));m.receiveShadow=true;
   m.position.set((x1+x2)/2+dx*.002,z0+h/2,(z1+z2)/2+dz*.002);m.rotation.y=Math.atan2(dx,dz);scene.add(m);return m;}
 // 85" wall: f = east (presentation) face; e-1 / e / e-2 = north slant, west face, south slant (driving simulator side)
@@ -615,9 +652,9 @@ wallArt('o',[0,12000],[0,9549],0,4.0);wallArt('p',[4053,12000],[0,12000],0,4.0,[
 // 3-face demo tower: q = west face, r = north-east face, s = south-east face
 wallArt('q',[517,5692],[517,4308],0,3.0);wallArt('r',[1696,5000],[517,5692],0,3.0);wallArt('s',[517,4308],[1696,5000],0,3.0);
 // notes on every solid-letter location
-label(['3D文字（西面）','3D letters (west face)'],2535,1570,3.25,'l3d');
-label(['3D文字','3D letters'],3327,10775,4.25,'l3d');
-label(['3D文字','3D letters'],1282,9549,4.25,'l3d');
+label(['3Dロゴパネル・チューブライト（西面）','3D logo panel, tube light (west face)'],2535,1570,3.25,'l3d');
+label(['3Dロゴパネル・チューブライト','3D logo panel, tube light'],3327,10775,4.25,'l3d');
+label(['3Dロゴパネル・チューブライト','3D logo panel, tube light'],1282,9549,4.25,'l3d');
 
 // scale figure 1700
 {const [x,z]=P(4600,-900);const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const m=M(0x7a808a);
@@ -741,7 +778,7 @@ function applyLang(l){lang=l;if(typeof dimLbls!=='undefined')dimLbls.forEach(([d
   document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[l]);
   i18nLabels.forEach(([d,t])=>d.innerHTML=tr(t));
   document.getElementById('l-en').setAttribute('aria-pressed',String(l==='en'));document.getElementById('l-ja').setAttribute('aria-pressed',String(l==='ja'));
-  document.querySelectorAll('#docs a[data-href-en]').forEach(a=>{a.href=DOC_BASE+a.dataset[l==='ja'?'hrefJa':'hrefEn']+'?v=20261202222004';});
+  document.querySelectorAll('#docs a[data-href-en]').forEach(a=>{a.href=DOC_BASE+a.dataset[l==='ja'?'hrefJa':'hrefEn']+'?v=20261203094958';});
   renderPanel();placePanel();}
 document.getElementById('l-en').onclick=()=>applyLang('en');document.getElementById('l-ja').onclick=()=>applyLang('ja');
 applyLang(lang);
