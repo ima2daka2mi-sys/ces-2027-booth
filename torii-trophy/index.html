@@ -51,7 +51,7 @@ h1 span{display:block;font-size:16px;font-weight:400;color:var(--dim);margin-top
   <button id="bLight" aria-pressed="false">Bright light</button>
   <button id="bReset">Reset view</button>
   <button id="bFull">Fullscreen</button>
-  <a id="dl" href="https://ima2daka2mi-sys.github.io/ces-2027-booth/torii-trophy/WRC2_Torii_Trophy.glb?v=2" target="_blank" rel="noopener">Download GLB (68 MB)</a>
+  <a id="dl" href="https://ima2daka2mi-sys.github.io/ces-2027-booth/torii-trophy/WRC2_Torii_Trophy.glb?v=3" target="_blank" rel="noopener">Download GLB (68 MB)</a>
 </nav>
 <script type="module">
 import * as THREE from 'three';
@@ -84,8 +84,8 @@ let home=null;
 function size(){const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 addEventListener('resize',size);size();
 
-const LOCAL=['trophy0.glb?v=2','trophy1.glb?v=2'];
-const URLS=['/_blob/29e088dcf1b546328240a2851ad0c33b','/_blob/2fcfecb88b69113b7667c1351e6afb95'], TOTAL=24671392+17890868;
+const LOCAL=['trophy0.glb?v=3','trophy1.glb?v=3'];
+const URLS=['/_blob/baf55dffaea99aea44ba66be818e3175','/_blob/b029339d629ae63da849e54d258a5c6f'], TOTAL=24668900+17890868;
 let got=0;
 async function fetchBuf(url){
   let res=await fetch(url).catch(()=>null);
